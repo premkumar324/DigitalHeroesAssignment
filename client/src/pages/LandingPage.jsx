@@ -57,10 +57,10 @@ const LandingPage = () => {
       
       <div className="z-10 text-center mb-10 max-w-2xl">
         <h1 className="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-indigo-400 to-purple-500 bg-clip-text text-transparent">
-          Freelance Faster
+          Let's Build Together
         </h1>
         <p className="text-lg text-slate-400">
-          Capture high-quality client inquiries effortlessly. Let LeadDesk Mini organize your freelance pipeline.
+          Ready to start your next big project? Fill out the form below and I'll get back to you within 24 hours.
         </p>
       </div>
 
@@ -81,7 +81,7 @@ const LandingPage = () => {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
-            <h2 className="text-2xl font-semibold mb-6">Get Started Today</h2>
+            <h2 className="text-2xl font-semibold mb-6">Tell Me About Your Project</h2>
             
             {errorMessage && (
               <div className="bg-red-500/10 border border-red-500/50 text-red-400 p-3 rounded-lg text-sm">
