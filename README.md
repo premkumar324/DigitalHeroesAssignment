@@ -1,64 +1,79 @@
-# LeadDesk Mini
+# LeadDesk Mini - Freelance CRM
 
-A full-stack lead capture application built for the Digital Heroes Training Task. 
-It features a public-facing lead capture form and a secured administrative dashboard for managing inquiries.
+A premium, full-stack lead capture and management system built for the **Digital Heroes Training Task**. 
 
-## Features
-- **Public Landing Page:** Beautiful, premium glassmorphic UI to capture leads.
-- **Client & Server Validation:** Ensures all required fields and valid emails are provided.
-- **Secure Admin Dashboard:** JWT-based authentication protecting sensitive lead data.
-- **Lead Management:** Real-time search and status toggling (New, Contacted, Closed).
+This application was intentionally tailored for **Freelancers** rather than a generic audience. It features a modern, high-converting "SaaS-style" landing page for clients to submit inquiries, and a secure, glassmorphic administrative dashboard for the freelancer to track their pipeline, view analytics, and export data.
 
-## Tech Stack
-- **Frontend:** React (Vite), Tailwind CSS (v3.4.17), Axios, React Router, Lucide React
-- **Backend:** Node.js, Express, Mongoose, JSONWebToken, Bcrypt.js
+## 🚀 Live Demo
+- **Public Landing Page:** https://digital-heroes-assignment-fnp3y5inn.vercel.app/
+- **Admin Dashboard:** https://digital-heroes-assignment-fnp3y5inn.vercel.app/admin
+- **Test Credentials:** `admin@leaddesk.com` / `password123`
+
+---
+
+## 🎨 Design & Product Decisions
+To ensure this product stands out, I went beyond the base requirements and focused heavily on product judgment and UX:
+1. **Niche Targeting:** The copy and budget tiers are specifically designed for freelance client acquisition.
+2. **Premium Glassmorphism UI:** I implemented a custom, highly polished asymmetric layout using Tailwind CSS, featuring ambient background depth, translucent glass panels (`backdrop-blur`), and interactive micro-animations. 
+3. **Bonus Features:** I added an **Analytics Overview** and a **CSV Export** tool to the Admin dashboard, anticipating that freelancers need to measure pipeline health and migrate data easily.
+4. **Typography:** Imported Google's `Inter` font globally to elevate the standard HTML feel to a venture-backed SaaS aesthetic.
+
+---
+
+## 🏗️ Technical Architecture & Auth Approach
+
+### Tech Stack
+- **Frontend:** React (Vite), Tailwind CSS, Axios, React Router, Lucide React
+- **Backend:** Node.js, Express, Mongoose, JSONWebToken (JWT), Bcrypt.js
 - **Database:** MongoDB Atlas
 
-## AI Usage Statement
-In completing this assignment, I utilized an AI coding assistant to accelerate the development process. Specifically, I leveraged AI to rapidly scaffold the initial React component structures and boilerplate Express routing. I also used it to quickly transition my data models from SQLite (my initial local prototype) to MongoDB Atlas when finalizing the backend architecture. However, all core architectural decisions—such as the implementation flow of JWT authentication, securing routes, and UI design choices—were heavily directed and reviewed by me to ensure they met the premium standard required by this task.
+### Authentication & Security (Task B)
+I chose to implement a **true JWT authentication flow from scratch** rather than relying on a heavy third-party library or simple hardcoded strings. 
+1. **Password Hashing:** When the Admin user is created via the seed script, `bcrypt.js` intercepts the save and hashes the password in the database.
+2. **Stateless JWTs:** Upon successful login at `/api/auth/login`, the server issues a signed JWT. The React client stores this token in `localStorage`.
+3. **Protected Routes:** All frontend Axios requests to protected backend routes (`GET /api/leads`, `PATCH /api/leads`) include the token in the `Authorization: Bearer <token>` header. The Express `auth.js` middleware intercepts and verifies this signature before allowing access.
+4. **React Router Protection:** The frontend utilizes a `<ProtectedRoute>` wrapper that redirects unauthenticated users back to `/login`.
 
-## Data Model
+### Data Model (MongoDB)
+I chose MongoDB Atlas over a local SQLite file to ensure seamless scalability and compatibility with serverless hosting environments like Render.
 
-The application uses two primary collections in MongoDB:
-
-### 1. Lead
-Stores information submitted by users on the public landing page.
+**Lead Schema:**
 - `name` (String, required)
 - `email` (String, required)
 - `budget` (String, required)
 - `message` (String, required)
-- `status` (String, enum: `['New', 'Contacted', 'Closed']`, default: `New`)
-- `createdAt` / `updatedAt` (Timestamps)
+- `status` (String, Enum: ['New', 'Contacted', 'Closed'], default: 'New')
+- `createdAt` (Date, default: Date.now)
 
-### 2. Admin
-Stores administrator credentials for accessing the protected dashboard.
+**Admin Schema:**
 - `email` (String, required, unique)
-- `password` (String, hashed via bcrypt)
+- `password` (String, required, securely hashed)
 
-## Authentication Approach
+---
 
-The admin dashboard is secured using a **JSON Web Token (JWT)** strategy:
-1. **Password Hashing:** When an Admin is created, their password is automatically hashed using `bcryptjs` (salt rounds: 10) in a Mongoose `pre('save')` hook.
-2. **Login:** The client sends an email and password to `/api/auth/login`. The server compares the provided password with the hashed password in the database.
-3. **Token Generation:** Upon successful verification, the server generates a JWT signed with a `JWT_SECRET` and returns it to the client.
-4. **Client Storage & Routing:** The React frontend stores this token in `localStorage`. The `/admin` route is wrapped in a `ProtectedRoute` component that checks for the existence of this token; if missing, it redirects to `/login`.
-5. **Protected API Routes:** Any request from the dashboard to fetch or update leads (e.g., `GET /api/leads` and `PATCH /api/leads/:id`) includes the token in the `Authorization: Bearer <token>` header. An Express middleware (`auth.js`) intercepts these requests, verifies the token's signature, and denies access (`401 Unauthorized`) if invalid or missing.
+## 🤖 AI Usage Statement
+In completing this assignment, I utilized an AI coding assistant to accelerate the development process. Specifically, I leveraged AI to rapidly scaffold the initial React component structures and boilerplate Express routing. I also used it to quickly transition my data models from SQLite (my initial local prototype) to MongoDB Atlas when finalizing the backend architecture. However, all core architectural decisions—such as the implementation flow of JWT authentication, the specific "Freelance CRM" niche, and the premium glassmorphic UI design choices—were heavily directed and reviewed by me to ensure they met the premium standard required by this task.
 
-## Getting Started Locally
+---
 
-1. Clone the repository
-2. Install dependencies:
-   - `cd client && npm install`
-   - `cd ../server && npm install`
-3. Set up environment variables:
-   - `server/.env`: Requires `DATABASE_URL`, `JWT_SECRET`, and `PORT`
-   - `client/.env`: Requires `VITE_API_URL`
-4. Seed the database (creates the default admin account):
-   - `cd server && node seed.js`
-5. Run the servers:
-   - Client: `npm run dev`
-   - Server: `npm run dev`
+## 💻 Running Locally
 
-### Test Credentials
-- **Email:** admin@leaddesk.com
-- **Password:** password123
+### Prerequisites
+- Node.js installed
+- A MongoDB Atlas connection string
+
+### Backend Setup
+1. `cd server`
+2. `npm install`
+3. Create a `.env` file with `PORT=5000`, `MONGO_URI=<your-uri>`, and `JWT_SECRET=<your-secret>`
+4. Run `node seed.js` to create the default admin user.
+5. Run `npm run dev` to start the backend.
+
+### Frontend Setup
+1. `cd client`
+2. `npm install`
+3. Create a `.env` file with `VITE_API_URL=http://localhost:5000`
+4. Run `npm run dev` to start the React app.
+
+---
+*Built for Digital Heroes Training Task.*
