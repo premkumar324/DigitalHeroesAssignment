@@ -3,6 +3,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const leadsRouter = require('./routes/leads');
+const authRouter = require('./routes/auth');
 
 dotenv.config();
 
@@ -18,6 +19,7 @@ mongoose.connect(process.env.DATABASE_URL)
   .catch((err) => console.error('MongoDB connection error:', err));
 
 app.use('/api/leads', leadsRouter);
+app.use('/api/auth', authRouter);
 
 app.get('/', (req, res) => {
   res.send('LeadDesk Mini API is running (Mongoose Edition)');

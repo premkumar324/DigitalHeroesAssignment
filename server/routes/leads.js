@@ -1,5 +1,6 @@
 const express = require('express');
 const Lead = require('../models/Lead');
+const { protect } = require('../middleware/auth');
 const router = express.Router();
 
 // POST: Create a new lead
@@ -26,8 +27,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// GET: Fetch all leads (optional search query)
-router.get('/', async (req, res) => {
+// GET: Fetch all leads (optional search query) (Protected)
+router.get('/', protect, async (req, res) => {
   try {
     const { search } = req.query;
     
@@ -50,8 +51,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-// PATCH: Update lead status
-router.patch('/:id', async (req, res) => {
+// PATCH: Update lead status (Protected)
+router.patch('/:id', protect, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
