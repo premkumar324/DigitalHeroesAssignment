@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { Sparkles, Zap, Shield, ArrowRight } from 'lucide-react';
+import { Sparkles, Zap, Shield, ArrowRight, Loader2 } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
