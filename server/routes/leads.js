@@ -1,8 +1,6 @@
 const express = require('express');
-const { PrismaClient } = require('@prisma/client');
+const Lead = require('../models/Lead');
 const router = express.Router();
-
-const prisma = new PrismaClient();
 
 // POST: Create a new lead
 router.post('/', async (req, res) => {
@@ -14,13 +12,11 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'All fields are required' });
     }
     
-    const lead = await prisma.lead.create({
-      data: {
-        name,
-        email,
-        budget,
-        message,
-      },
+    const lead = await Lead.create({
+      name,
+      email,
+      budget,
+      message,
     });
     
     res.status(201).json(lead);
@@ -35,20 +31,17 @@ router.get('/', async (req, res) => {
   try {
     const { search } = req.query;
     
-    let whereClause = {};
+    let query = {};
     if (search) {
-      whereClause = {
-        OR: [
-          { name: { contains: search } },
-          { email: { contains: search } },
+      query = {
+        $or: [
+          { name: { $regex: search, $options: 'i' } },
+          { email: { $regex: search, $options: 'i' } },
         ],
       };
     }
     
-    const leads = await prisma.lead.findMany({
-      where: whereClause,
-      orderBy: { createdAt: 'desc' },
-    });
+    const leads = await Lead.find(query).sort({ createdAt: -1 });
     
     res.json(leads);
   } catch (error) {
@@ -68,10 +61,15 @@ router.patch('/:id', async (req, res) => {
       return res.status(400).json({ error: 'Invalid status' });
     }
     
-    const updatedLead = await prisma.lead.update({
-      where: { id },
-      data: { status },
-    });
+    const updatedLead = await Lead.findByIdAndUpdate(
+      id,
+      { status },
+      { new: true } // Return the updated document
+    );
+    
+    if (!updatedLead) {
+      return res.status(404).json({ error: 'Lead not found' });
+    }
     
     res.json(updatedLead);
   } catch (error) {
