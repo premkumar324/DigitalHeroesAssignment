@@ -14,6 +14,9 @@ It features a public-facing lead capture form and a secured administrative dashb
 - **Backend:** Node.js, Express, Mongoose, JSONWebToken, Bcrypt.js
 - **Database:** MongoDB Atlas
 
+## AI Usage Statement
+In completing this assignment, I utilized an AI coding assistant to accelerate the development process. Specifically, I leveraged AI to rapidly scaffold the initial React component structures and boilerplate Express routing. I also used it to quickly transition my data models from SQLite (my initial local prototype) to MongoDB Atlas when finalizing the backend architecture. However, all core architectural decisions—such as the implementation flow of JWT authentication, securing routes, and UI design choices—were heavily directed and reviewed by me to ensure they met the premium standard required by this task.
+
 ## Data Model
 
 The application uses two primary collections in MongoDB:

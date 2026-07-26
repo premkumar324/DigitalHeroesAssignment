@@ -56,11 +56,11 @@ const LandingPage = () => {
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-purple-600/20 blur-[120px] pointer-events-none" />
       
       <div className="z-10 text-center mb-10 max-w-2xl">
-        <h1 className="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-          Supercharge Your Workflow
+        <h1 className="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-indigo-400 to-purple-500 bg-clip-text text-transparent">
+          Freelance Faster
         </h1>
         <p className="text-lg text-slate-400">
-          Join thousands of professionals capturing leads effortlessly. Let us help you grow your business with LeadDesk Mini.
+          Capture high-quality client inquiries effortlessly. Let LeadDesk Mini organize your freelance pipeline.
         </p>
       </div>
 
@@ -116,19 +116,19 @@ const LandingPage = () => {
             </div>
             
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1" htmlFor="budget">Estimated Budget</label>
+              <label className="block text-sm font-medium text-slate-300 mb-1" htmlFor="budget">Estimated Project Budget</label>
               <select 
                 id="budget"
                 name="budget"
                 value={formData.budget}
                 onChange={handleChange}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none"
+                className="w-full bg-slate-900/50 border border-slate-700 rounded-lg px-4 py-3 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all appearance-none"
               >
                 <option value="" disabled>Select a range</option>
-                <option value="<$1k">Less than $1,000</option>
-                <option value="$1k-$5k">$1,000 - $5,000</option>
-                <option value="$5k-$10k">$5,000 - $10,000</option>
-                <option value=">$10k">More than $10,000</option>
+                <option value="<$500">Less than $500 (Hourly Consult)</option>
+                <option value="$500-$2k">$500 - $2,000 (Small Project)</option>
+                <option value="$2k-$5k">$2,000 - $5,000 (Standard)</option>
+                <option value="$5k+">More than $5,000 (Retainer/Large)</option>
               </select>
             </div>
             
@@ -148,7 +148,7 @@ const LandingPage = () => {
             <button 
               type="submit" 
               disabled={status === 'submitting'}
-              className="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center disabled:opacity-70"
+              className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 rounded-lg transition-colors flex items-center justify-center disabled:opacity-70"
             >
               {status === 'submitting' ? (
                 <span className="flex items-center gap-2">

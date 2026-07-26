@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { Search, Loader2, LogOut } from 'lucide-react';
+import { Search, Loader2, LogOut, Download, Users, UserPlus, CheckCircle, Clock } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -67,6 +67,32 @@ const AdminDashboard = () => {
     }
   };
 
+  const exportToCSV = () => {
+    const headers = ['Name,Email,Budget,Message,Date,Status'];
+    const csvRows = leads.map(lead => {
+      const message = lead.message.replace(/"/g, '""'); // escape quotes
+      const date = new Date(lead.createdAt).toLocaleDateString();
+      return `"${lead.name}","${lead.email}","${lead.budget}","${message}","${date}","${lead.status}"`;
+    });
+    
+    const csvContent = headers.concat(csvRows).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'freelance_leads.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Analytics Metrics
+  const totalLeads = leads.length;
+  const newLeads = leads.filter(l => l.status === 'New').length;
+  const contactedLeads = leads.filter(l => l.status === 'Contacted').length;
+  const closedLeads = leads.filter(l => l.status === 'Closed').length;
+
   return (
     <div className="min-h-screen bg-slate-950 p-8">
       <div className="max-w-6xl mx-auto">
@@ -75,7 +101,7 @@ const AdminDashboard = () => {
             <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-transparent">
               LeadDesk Admin
             </h1>
-            <p className="text-slate-400 mt-1">Manage your incoming inquiries</p>
+            <p className="text-slate-400 mt-1">Manage your freelance pipeline</p>
           </div>
           
           <div className="flex items-center gap-4 w-full md:w-auto">
@@ -88,9 +114,18 @@ const AdminDashboard = () => {
                 placeholder="Search by name or email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full pl-10 pr-3 py-2 border border-slate-700 rounded-lg bg-slate-900/50 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                className="block w-full pl-10 pr-3 py-2 border border-slate-700 rounded-lg bg-slate-900/50 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
               />
             </div>
+            
+            <button 
+              onClick={exportToCSV}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/50 rounded-lg text-indigo-400 transition-colors"
+              title="Export to CSV"
+            >
+              <Download className="w-4 h-4" />
+              <span className="hidden md:inline">Export</span>
+            </button>
             
             <button 
               onClick={handleLogout}
@@ -99,6 +134,49 @@ const AdminDashboard = () => {
               <LogOut className="w-4 h-4" />
               <span className="hidden md:inline">Logout</span>
             </button>
+          </div>
+        </div>
+
+        {/* Analytics Summary Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+            <div className="p-3 bg-indigo-500/10 rounded-lg text-indigo-400">
+              <Users className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-sm text-slate-400 font-medium">Total Inquiries</p>
+              <h3 className="text-2xl font-bold text-slate-100">{totalLeads}</h3>
+            </div>
+          </div>
+          
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+            <div className="p-3 bg-blue-500/10 rounded-lg text-blue-400">
+              <UserPlus className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-sm text-slate-400 font-medium">New</p>
+              <h3 className="text-2xl font-bold text-slate-100">{newLeads}</h3>
+            </div>
+          </div>
+
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+            <div className="p-3 bg-yellow-500/10 rounded-lg text-yellow-400">
+              <Clock className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-sm text-slate-400 font-medium">In Progress</p>
+              <h3 className="text-2xl font-bold text-slate-100">{contactedLeads}</h3>
+            </div>
+          </div>
+
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+            <div className="p-3 bg-emerald-500/10 rounded-lg text-emerald-400">
+              <CheckCircle className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-sm text-slate-400 font-medium">Closed</p>
+              <h3 className="text-2xl font-bold text-slate-100">{closedLeads}</h3>
+            </div>
           </div>
         </div>
 
