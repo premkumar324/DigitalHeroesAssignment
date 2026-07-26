@@ -139,7 +139,7 @@ const AdminDashboard = () => {
 
         {/* Analytics Summary Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/10 transition-all duration-300">
             <div className="p-3 bg-indigo-500/10 rounded-lg text-indigo-400">
               <Users className="w-6 h-6" />
             </div>
@@ -149,7 +149,7 @@ const AdminDashboard = () => {
             </div>
           </div>
           
-          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300">
             <div className="p-3 bg-blue-500/10 rounded-lg text-blue-400">
               <UserPlus className="w-6 h-6" />
             </div>
@@ -159,7 +159,7 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4 hover:-translate-y-1 hover:shadow-lg hover:shadow-yellow-500/10 transition-all duration-300">
             <div className="p-3 bg-yellow-500/10 rounded-lg text-yellow-400">
               <Clock className="w-6 h-6" />
             </div>
@@ -169,7 +169,7 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+          <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300">
             <div className="p-3 bg-emerald-500/10 rounded-lg text-emerald-400">
               <CheckCircle className="w-6 h-6" />
             </div>
