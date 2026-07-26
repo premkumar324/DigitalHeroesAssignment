@@ -1,0 +1,155 @@
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Search, Loader2 } from 'lucide-react';
+
+const AdminDashboard = () => {
+  const [leads, setLeads] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const fetchLeads = async () => {
+    try {
+      setLoading(true);
+      const params = searchQuery ? { search: searchQuery } : {};
+      const response = await axios.get('http://localhost:5000/api/leads', { params });
+      setLeads(response.data);
+      setError('');
+    } catch (err) {
+      console.error(err);
+      setError('Failed to load leads.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      fetchLeads();
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery]);
+
+  const updateLeadStatus = async (id, newStatus) => {
+    try {
+      await axios.patch(`http://localhost:5000/api/leads/${id}`, { status: newStatus });
+      setLeads(leads.map(lead => lead.id === id ? { ...lead, status: newStatus } : lead));
+    } catch (err) {
+      console.error('Failed to update status', err);
+      alert('Failed to update status');
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch(status) {
+      case 'New': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+      case 'Contacted': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+      case 'Closed': return 'bg-slate-700/50 text-slate-400 border-slate-600/50';
+      default: return 'bg-slate-800 text-slate-300';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 p-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+          <div>
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-transparent">
+              LeadDesk Admin
+            </h1>
+            <p className="text-slate-400 mt-1">Manage your incoming inquiries</p>
+          </div>
+          
+          <div className="relative w-full md:w-80">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-5 w-5 text-slate-500" />
+            </div>
+            <input
+              type="text"
+              placeholder="Search by name or email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="block w-full pl-10 pr-3 py-2 border border-slate-700 rounded-lg bg-slate-900/50 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            />
+          </div>
+        </div>
+
+        <div className="glass-panel rounded-xl overflow-hidden">
+          {error && (
+            <div className="p-4 bg-red-500/10 text-red-400 text-center border-b border-red-500/20">
+              {error}
+            </div>
+          )}
+          
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-900/80 text-slate-400 text-sm uppercase tracking-wider border-b border-slate-700">
+                  <th className="px-6 py-4 font-medium">Lead Info</th>
+                  <th className="px-6 py-4 font-medium">Budget</th>
+                  <th className="px-6 py-4 font-medium">Message</th>
+                  <th className="px-6 py-4 font-medium">Date</th>
+                  <th className="px-6 py-4 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/50">
+                {loading ? (
+                  <tr>
+                    <td colSpan="5" className="px-6 py-12 text-center text-slate-500">
+                      <div className="flex flex-col items-center justify-center">
+                        <Loader2 className="h-8 w-8 animate-spin text-blue-500 mb-2" />
+                        Loading leads...
+                      </div>
+                    </td>
+                  </tr>
+                ) : leads.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="px-6 py-12 text-center text-slate-500">
+                      No leads found matching your criteria.
+                    </td>
+                  </tr>
+                ) : (
+                  leads.map((lead) => (
+                    <tr key={lead.id} className="hover:bg-slate-800/30 transition-colors">
+                      <td className="px-6 py-4">
+                        <div className="font-medium text-slate-200">{lead.name}</div>
+                        <div className="text-sm text-slate-500">{lead.email}</div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                          {lead.budget}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <p className="text-sm text-slate-400 max-w-xs truncate" title={lead.message}>
+                          {lead.message}
+                        </p>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-slate-400 whitespace-nowrap">
+                        {new Date(lead.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4">
+                        <select
+                          value={lead.status}
+                          onChange={(e) => updateLeadStatus(lead.id, e.target.value)}
+                          className={`text-sm rounded-lg px-3 py-1.5 border appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors cursor-pointer ${getStatusColor(lead.status)}`}
+                        >
+                          <option value="New" className="bg-slate-900 text-slate-200">New</option>
+                          <option value="Contacted" className="bg-slate-900 text-slate-200">Contacted</option>
+                          <option value="Closed" className="bg-slate-900 text-slate-200">Closed</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;
