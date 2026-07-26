@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Search, Loader2 } from 'lucide-react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const AdminDashboard = () => {
   const [leads, setLeads] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -12,7 +14,7 @@ const AdminDashboard = () => {
     try {
       setLoading(true);
       const params = searchQuery ? { search: searchQuery } : {};
-      const response = await axios.get('http://localhost:5000/api/leads', { params });
+      const response = await axios.get(`${API_URL}/api/leads`, { params });
       setLeads(response.data);
       setError('');
     } catch (err) {
@@ -33,7 +35,7 @@ const AdminDashboard = () => {
 
   const updateLeadStatus = async (id, newStatus) => {
     try {
-      await axios.patch(`http://localhost:5000/api/leads/${id}`, { status: newStatus });
+      await axios.patch(`${API_URL}/api/leads/${id}`, { status: newStatus });
       setLeads(leads.map(lead => lead.id === id ? { ...lead, status: newStatus } : lead));
     } catch (err) {
       console.error('Failed to update status', err);

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const LandingPage = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -36,7 +38,7 @@ const LandingPage = () => {
       setStatus('submitting');
       setErrorMessage('');
       
-      await axios.post('http://localhost:5000/api/leads', formData);
+      await axios.post(`${API_URL}/api/leads`, formData);
       
       setStatus('success');
       setFormData({ name: '', email: '', budget: '', message: '' });
